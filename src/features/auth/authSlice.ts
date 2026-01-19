@@ -13,10 +13,29 @@ type AuthState = {
   token: string | null;
 };
 
-const initialState: AuthState = {
-  user: null,
-  token: null,
+ const getInitialAuth = () => {
+  if (typeof window !== "undefined") {
+    const savedToken = localStorage.getItem("token");
+    const savedUser = localStorage.getItem("user");
+
+     if (savedUser && savedUser !== "undefined") {
+      try {
+        return {
+          token: savedToken,
+          user: JSON.parse(savedUser),
+        };
+      } catch (e) {
+         console.error("Ошибка парсинга пользователя из localStorage", e);
+        localStorage.removeItem("user");
+      }
+    }
+    
+    return { token: savedToken, user: null };
+  }
+  return { token: null, user: null };
 };
+
+const initialState: AuthState = getInitialAuth();
 
 const authSlice = createSlice({
   name: "auth",
@@ -28,10 +47,16 @@ const authSlice = createSlice({
     ) => {
       state.user = action.payload.user;
       state.token = action.payload.token;
+
+       localStorage.setItem("token", action.payload.token);
+      localStorage.setItem("user", JSON.stringify(action.payload.user));
     },
     logout: (state) => {
       state.user = null;
       state.token = null;
+
+       localStorage.removeItem("token");
+      localStorage.removeItem("user");
     },
   },
 });

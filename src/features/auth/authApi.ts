@@ -20,11 +20,13 @@ type LoginRequest = {
     baseUrl: "http://localhost:3002",  
   }),
   endpoints: (builder) => ({
-    login: builder.query<User[], LoginRequest>({
-      query: ({ phone, password }) =>
-        `/users?phone=${phone}&password=${password}`,
+    login: builder.mutation<User[], LoginRequest>({
+      query: ({ phone, password }) => ({
+        url: `/users?phone=${phone}&password=${password}`,
+        method: 'GET',
+      }),
     }),
   }),
 });
 
- export const { useLazyLoginQuery } = authApi;
+ export const { useLoginMutation } = authApi;

@@ -1,23 +1,49 @@
 "use client";
 
-import React from "react";
-import { usePathname } from "next/navigation";
+import React, { useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Providers } from "./providers";
 import Header from "@/components/Sidebar"; 
+import { useAppSelector } from "@/lib/hooks";
 
-export default function ClientRoot({ children }: { children: React.ReactNode }) {
+// Создаем внутренний компонент для доступа к Redux
+function AuthWrapper({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isLoginPage = pathname == "/login";
+  const router = useRouter();
+  const { token } = useAppSelector((state) => state.auth);
+  const [isReady, setIsReady] = useState(false);
+
+  const isLoginPage = pathname === "/login";
+
+  useEffect(() => {
+     if (!token && !isLoginPage) {
+      router.replace("/login");
+    } 
+     else if (token && isLoginPage) {
+      router.replace("/news");
+    } else {
+      setIsReady(true);
+    }
+  }, [token, isLoginPage, router]);
+
+   if (!isReady && !isLoginPage) {
+    return <div className="min-h-screen bg-white" />;
+  }
 
   return (
-    <Providers>
-      <div className="min-h-screen flex flex-col ">
-        {!isLoginPage && <Header />}
-        
-        <div className="flex-1">
-          {children}
-        </div>
+    <div className=" ">
+      {!isLoginPage && <Header />}
+      <div className="flex-1 bg-[#F9FAFB]">
+        {children}
       </div>
+    </div>
+  );
+}
+
+export default function ClientRoot({ children }: { children: React.ReactNode }) {
+  return (
+    <Providers>
+      <AuthWrapper>{children}</AuthWrapper>
     </Providers>
   );
 }
